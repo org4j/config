@@ -17,8 +17,8 @@ public class RequiredSettings implements ApplicationListener<ApplicationPrepared
 
   @Override
   public void onApplicationEvent(ApplicationPreparedEvent event) {
-      ConfigurableEnvironment environment = event.getApplicationContext().getEnvironment();
-      LinkedHashSet<String> missing = new LinkedHashSet<>();
+    ConfigurableEnvironment environment = event.getApplicationContext().getEnvironment();
+    LinkedHashSet<String> missing = new LinkedHashSet<>();
     for (PropertySource<?> source : environment.getPropertySources()) {
       if (source instanceof OriginTrackedMapPropertySource file) {
         for (String name : file.getPropertyNames()) {
