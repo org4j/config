@@ -2,6 +2,8 @@ package io.github.org4j.config;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.List;
+
 import org.springframework.boot.EnvironmentPostProcessor;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.context.annotation.ImportCandidates;
@@ -9,6 +11,7 @@ import org.springframework.boot.context.config.ConfigDataEnvironmentPostProcesso
 import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.core.Ordered;
 import org.springframework.core.env.ConfigurableEnvironment;
+import org.springframework.core.env.MutablePropertySources;
 import org.springframework.core.env.PropertySource;
 import org.springframework.core.io.ClassPathResource;
 
@@ -30,9 +33,9 @@ public class LibraryDefaults implements EnvironmentPostProcessor, Ordered {
   @Override
   public void postProcessEnvironment(
       ConfigurableEnvironment environment, SpringApplication application) {
-    var sources = environment.getPropertySources();
-    var classLoader = application.getClassLoader();
-    for (var file : ImportCandidates.load(LibraryDefaults.class, classLoader)) {
+      MutablePropertySources sources = environment.getPropertySources();
+      ClassLoader classLoader = application.getClassLoader();
+    for (String file : ImportCandidates.load(LibraryDefaults.class, classLoader)) {
       if (!sources.contains(file)) {
         sources.addLast(load(file, new ClassPathResource(file, classLoader)));
       }
@@ -50,7 +53,7 @@ public class LibraryDefaults implements EnvironmentPostProcessor, Ordered {
           "Library defaults file %s is listed but not on the classpath".formatted(file));
     }
     try {
-      var documents = yaml.load(file, resource);
+        List<PropertySource<?>> documents = yaml.load(file, resource);
       if (documents.size() != 1) {
         throw new IllegalStateException(
             "Library defaults file %s must hold one YAML document, not %d"

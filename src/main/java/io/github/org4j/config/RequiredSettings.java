@@ -4,6 +4,8 @@ import java.util.LinkedHashSet;
 import org.springframework.boot.context.event.ApplicationPreparedEvent;
 import org.springframework.boot.env.OriginTrackedMapPropertySource;
 import org.springframework.context.ApplicationListener;
+import org.springframework.core.env.ConfigurableEnvironment;
+import org.springframework.core.env.PropertySource;
 
 /**
  * Stops startup when a {@code ${VAR}} in any configuration file, the app's or a library's, is left
@@ -15,11 +17,11 @@ public class RequiredSettings implements ApplicationListener<ApplicationPrepared
 
   @Override
   public void onApplicationEvent(ApplicationPreparedEvent event) {
-    var environment = event.getApplicationContext().getEnvironment();
-    var missing = new LinkedHashSet<String>();
-    for (var source : environment.getPropertySources()) {
+      ConfigurableEnvironment environment = event.getApplicationContext().getEnvironment();
+      LinkedHashSet<String> missing = new LinkedHashSet<>();
+    for (PropertySource<?> source : environment.getPropertySources()) {
       if (source instanceof OriginTrackedMapPropertySource file) {
-        for (var name : file.getPropertyNames()) {
+        for (String name : file.getPropertyNames()) {
           try {
             environment.getProperty(name);
           } catch (IllegalArgumentException unresolved) {
