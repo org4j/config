@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Configuration;
 
 class RequiredSettingsTest {
@@ -25,7 +26,7 @@ class RequiredSettingsTest {
 
   @Test
   void aGivenSettingStarts() {
-    try (var context =
+    try (ConfigurableApplicationContext context =
         new SpringApplicationBuilder(App.class)
             .web(WebApplicationType.NONE)
             .run(FILE, "--DEMO_REQUIRED=set")) {
@@ -49,7 +50,7 @@ class RequiredSettingsTest {
 
   @Test
   void anEmptyValueIsAValue() {
-    try (var context =
+    try (ConfigurableApplicationContext context =
         new SpringApplicationBuilder(App.class)
             .web(WebApplicationType.NONE)
             .run(FILE, "--DEMO_REQUIRED=")) {
